@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Announcement</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            padding: 40px 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 600px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+        }
+
+        td {
+            padding: 0;
+            vertical-align: top;
+        }
+
+        label {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            font-size: 1rem;
+            padding: 10px 12px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .submit-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .submit {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 40%;
+        }
+
+        .submit:hover {
+            background-color: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .submit-check-btn {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .submit-check-btn:hover {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>📝 Create Announcement Screen</marquee>
+
+    <div class="main-container">
+        <div class="form-container">
+            <form id="createAnnouncementForm">
+                <h1>Create Announcement</h1>
+                <table>
+                    <tr>
+                        <td>
+                            <label for="title">Title:</label>
+                            <input type="text" name="title" id="title" required />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <label for="message">Message:</label>
+                            <input type="text" name="message" id="message" required />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <label for="postedBy">Posted By:</label>
+                            <select name="postedBy" id="postedBy" required>
+                                <option value="">Select</option>
+                                <option>HR Department</option>
+                                <option>IT Support</option>
+                                <option>Admin Team</option>
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <label for="visibleFrom">Visible From:</label>
+                            <input type="date" name="visibleFrom" id="visibleFrom" required />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <label for="visibleUntil">Visible Until:</label>
+                            <input type="date" name="visibleUntil" id="visibleUntil" required />
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="submit-container">
+                    <input class="submit" type="submit" value="Submit" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 15px;">
+        <button type="button" class="submit-check-btn" onclick="window.location.href='allAnnouncements.html'">
+            ➡️ Check Announcements
+        </button>
+    </div>
+
+    <div class="top-right">
+        <a href="details.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("createAnnouncementForm");
+
+            const empNumber = localStorage.getItem("empNumber") || "";
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const visibleFrom = document.getElementById("visibleFrom").value + "T00:00:00";
+                const visibleUntil = document.getElementById("visibleUntil").value + "T23:59:59";
+
+                const data = {
+                    title: document.getElementById("title").value,
+                    message: document.getElementById("message").value,
+                    postedBy: document.getElementById("postedBy").value,
+                    visibleFrom: visibleFrom,
+                    visibleUntil: visibleUntil,
+                    createdBy: empNumber
+                };
+
+                const token = localStorage.getItem("authToken");
+                if (!token) {
+                    alert("No token found. Please login again.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                fetch("http://localhost:8081/app/createAnnouncement", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(data)
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("Failed to create announcement.");
+                        }
+                        return response.json();
+                    })
+                    .then(result => {
+                        alert("Announcement created successfully!");
+                        form.reset();
+                    })
+                    .catch(error => {
+                        console.error("Submission error:", error);
+                        alert("Error: " + error.message);
+                    });
+            });
+        });
+    </script>
+
+</body>
+
+</html>

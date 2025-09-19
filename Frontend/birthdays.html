@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>🎂 Birthday Wishes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        .birthday-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            max-width: 700px;
+            width: 90%;
+            animation: slideIn 1s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .heading {
+            font-size: 2.5rem;
+            color: #ff4e50;
+            margin-bottom: 20px;
+        }
+
+        .names {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .message {
+            font-size: 1.8rem;
+            color: #008080;
+            font-weight: bold;
+        }
+
+        .no-birthday {
+            font-size: 1.8rem;
+            color: #ff0000;
+            font-weight: bold;
+        }
+
+        .emoji {
+            font-size: 3rem;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #357abd;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="birthday-container" id="birthdayBox">
+        <div class="heading">🎉 Today's Birthdays</div>
+        <div class="names" id="nameList"></div>
+        <div class="message" id="message"></div>
+    </div>
+
+    <div class="top-right">
+        <a href="details.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("authToken");
+        const birthdayBox = document.getElementById("birthdayBox");
+        const nameList = document.getElementById("nameList");
+        const message = document.getElementById("message");
+
+        fetch("http://localhost:8081/app/birthdays", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        })
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch birthdays");
+                return res.json();
+            })
+            .then(data => {
+                if (data.status === "success" && data.data && data.data.length > 0) {
+                    const namesArray = data.data.map(emp => emp.empName);
+                    const names = namesArray.length > 1
+                        ? namesArray.slice(0, -1).join(", ") + ", " + namesArray[namesArray.length - 1] + "."
+                        : namesArray[0] + ".";
+
+                    nameList.innerHTML = `<span class="emoji">🎈</span> Dear <strong>${names}</strong>`;
+                    message.innerHTML = `🎂 Wishing a fantastic birthday! May your year be filled with laughter, love, and endless opportunities. 
+                    Here's to celebrating the amazing individuals you are and the joy you bring to those around you!! 🎊`;
+                } else {
+                    nameList.innerHTML = '';
+                    message.innerHTML = `<div class="no-birthday">No birthdays are available today!</div>`;
+                }
+            })
+            .catch(err => {
+                nameList.innerHTML = '';
+                message.innerHTML = `<div class="no-birthday">⚠️ Error fetching data!</div>`;
+                console.error(err);
+            });
+    </script>
+
+</body>
+
+</html>

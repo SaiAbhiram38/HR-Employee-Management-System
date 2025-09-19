@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>HR Announcements</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: #f9fafc;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+
+        .announcement-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+        }
+
+        .announcement-item:hover {
+            background-color: #f0f8ff;
+        }
+
+        .selected {
+            background-color: #e6f0ff;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f3f6f9;
+        }
+
+        .message-box {
+            width: 100%;
+            max-width: 700px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+        }
+
+        .message-title {
+            font-size: 38px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+
+        .message-body {
+            font-size: 25px;
+            line-height: 1.6;
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+
+        .posted-by {
+            font-size: 16px;
+            text-align: right;
+            color: #718096;
+        }
+
+        .error {
+            color: red;
+            padding: 20px;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #008080;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar" id="announcementList">
+        <div style="padding: 20px; font-weight: bold; font-size: 18px; border-bottom: 1px solid #ddd;">
+            📢 Announcements
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="message-box" id="announcementDetail">
+            <div class="message-title">Select an announcement</div>
+            <div class="message-body">Click on a title to view the full message here.</div>
+            <div class="posted-by"></div>
+        </div>
+    </div>
+
+    <button onclick="goBack()" class="back-button">⟵ Back</button>
+
+    <script>
+        (function () {
+            const token = localStorage.getItem("authToken");
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            fetch("http://localhost:8081/app/getAnnouncements", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            })
+                .then(response => response.json())
+                .then(result => {
+                    const announcements = result.data || [];
+                    const listEl = document.getElementById("announcementList");
+
+                    if (announcements.length === 0) {
+                        listEl.innerHTML += "<div style='padding:20px;'>No announcements available</div>";
+                        return;
+                    }
+
+                    announcements.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = "announcement-item";
+                        div.textContent = item.title;
+
+                        div.onclick = function () {
+                            document.querySelectorAll(".announcement-item").forEach(el => el.classList.remove("selected"));
+                            div.classList.add("selected");
+
+                            document.querySelector(".message-title").textContent = item.title;
+                            document.querySelector(".message-body").textContent = item.message;
+                            document.querySelector(".posted-by").textContent = "Posted by: " + (item.postedBy || "HR");
+                        };
+
+                        listEl.appendChild(div);
+                    });
+                })
+                .catch(error => {
+                    console.error("Error loading announcements:", error);
+                    document.getElementById("announcementList").innerHTML += "<div class='error'>Failed to load announcements.</div>";
+                });
+        })(); // IIFE ends here
+        function goBack() {
+            window.history.back(); // or set to specific page: window.location.href = "home.html";
+        }
+
+    </script>
+
+
+</body>
+
+</html>

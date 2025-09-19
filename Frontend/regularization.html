@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Regularization Request</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            padding: 40px 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 600px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+        }
+
+        td {
+            padding: 0;
+            vertical-align: top;
+        }
+
+        label {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        input {
+            font-size: 1rem;
+            padding: 10px 12px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .submit {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 40%;
+        }
+
+        .submit:hover {
+            background-color: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .submit-check-btn {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .submit-check-btn:hover {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>📝 Attendance Regularization Request</marquee>
+
+    <div class="main-container">
+        <div class="form-container">
+            <form id="regularizationRequestForm">
+                <h1>Apply Attendance Regularization Request</h1>
+                <table>
+                    <tr>
+                        <td>
+                            <label for="empNumber">Employee Number:</label>
+                            <input type="number" name="empNumber" id="empNumber" readonly required />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <label for="attendanceDate">Regularization Date:</label>
+                            <input type="date" name="attendanceDate" id="attendanceDate" required />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <label for="reason">Reason:</label>
+                            <input type="text" name="reason" id="reason" required />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input class="submit" type="submit" value="Submit" />
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+
+        <div class="top-right">
+            <a href="attendanceDetails.html" style="font-size: 2rem;">⬅️</a>
+        </div>
+    </div>
+    <div style="text-align: center; margin-top: 15px;">
+        <button type="button" class="submit-check-btn" onclick="window.location.href='getRegData.html'">
+            ➡️ Check Regularization Status
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("regularizationRequestForm");
+
+            // Set empNumber from localStorage
+            function setEmpNumber() {
+                const empNumber = localStorage.getItem("empNumber") || "";
+                document.getElementById("empNumber").value = empNumber;
+            }
+
+            setEmpNumber();
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const empNumber = document.getElementById("empNumber").value;
+                const attendanceDate = document.getElementById("attendanceDate").value;
+                const reason = document.getElementById("reason").value;
+
+                if (!empNumber || !attendanceDate || !reason) {
+                    alert("Please fill in all required fields.");
+                    return;
+                }
+
+                const data = {
+                    empNumber: parseInt(empNumber),
+                    attendanceDate: attendanceDate,
+                    reason: reason
+                };
+
+                const token = localStorage.getItem("authToken");
+
+                if (!token) {
+                    alert("No token found. Please login again.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                fetch("http://localhost:8082/app/org/raiseRegularization", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(data)
+                })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.status === "success") {
+                            if (result.data === "Request Already Raised") {
+                                alert("You have already raised a regularization request for this date.");
+                            } else {
+                                alert("Regularization request submitted successfully!");
+                            }
+                            form.reset();
+                            setEmpNumber();
+                        } else if (result.status === "failed" && result.description) {
+                            alert(result.description);
+                        } else {
+                            alert("Error: " + (result.message || "Request failed."));
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        alert("Network error or server unavailable.");
+                    });
+
+            });
+        });
+    </script>
+</body>
+
+</html>

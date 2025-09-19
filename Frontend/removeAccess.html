@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resignation List</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            margin: 40px auto;
+            max-width: 1000px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #008080;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-approved {
+            background-color: #e6f9ed;
+            color: #2e8b57;
+            border: 1px solid #2e8b57;
+        }
+
+        .back-button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 20px;
+            font-size: 1rem;
+            color: white;
+            background-color: #008080;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            width: fit-content;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background-color: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        #approvalModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #approvalModal .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        #approvalModal h3 {
+            margin-top: 0;
+            font-size: 1.4rem;
+            color: #333;
+        }
+
+        #approvalModal input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        #approvalModal button {
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            margin-top: 5px;
+            margin-left: 5px;
+        }
+
+        .reject-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .cancel-btn {
+            background-color: #e0e0e0;
+            color: #333;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <marquee>📝 Remove Access</marquee>
+
+    <div class="form-container">
+        <h2>Employees to remove access</h2>
+        <table id="uploadedDocsTable">
+            <thead>
+                <tr>
+                    <th>Sr. No</th>
+                    <th>Employee Number</th>
+                    <th>User Name</th>
+                    <th>Resignation Date</th>
+                    <th>Comments</th>
+                    <th>Request Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal for Remove Access -->
+    <div id="approvalModal">
+        <div class="modal-content">
+            <h3>Remove Access for Employee</h3>
+            <input type="text" id="modalEmpNumber" readonly />
+            <div style="text-align:right;">
+                <button class="reject-btn" onclick="removeAccess()">Remove</button>
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-right">
+        <a href="pendingToAssign.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        let selectedEmpNumber = null;
+
+        function loadUploadedDocuments() {
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+            fetch(`http://localhost:8082/app/org/removeAccessList`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    },
+                })
+                .then(response => response.json())
+                .then(response => {
+                    const tableBody = document.querySelector("#uploadedDocsTable tbody");
+                    tableBody.innerHTML = "";
+
+                    if (response.status === "success" && Array.isArray(response.data)) {
+                        const users = response.data;
+
+                        if (users.length === 0) {
+                            const row = document.createElement("tr");
+                            row.innerHTML = `<td colspan="7" style="text-align: center; font-weight: bold; color: #555;">No data found</td>`;
+                            tableBody.appendChild(row);
+                            return;
+                        }
+
+                        users.forEach((user, index) => {
+                            const statusClass = user.requestStatus === "APPROVED" ? "status-approved" : "";
+                            const row = document.createElement("tr");
+
+                            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${user.empNumber}</td>
+                <td>${user.displayName}</td>
+                <td>${user.resignationDate}</td>
+                <td>${user.comments}</td>
+                <td><span class="status-badge ${statusClass}">${user.requestStatus}</span></td>
+                <td>
+                  ${user.requestStatus === "APPROVED"
+                                    ? `<img src="pencil.png" alt="Edit" style="width:18px; cursor:pointer;" class="edit-icon" data-emp="${user.empNumber}">`
+                                    : `-`}
+                </td>
+              `;
+                            tableBody.appendChild(row);
+                        });
+
+                        // Add event listeners for edit icons
+                        document.querySelectorAll(".edit-icon").forEach(icon => {
+                            icon.addEventListener("click", function () {
+                                const emp = this.getAttribute("data-emp");
+                                openApprovalModal(emp);
+                            });
+                        });
+
+                    } else {
+                        alert("Failed to load data.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error loading data:", error);
+                    alert("Error loading data.");
+                });
+        }
+
+        function openApprovalModal(empNumber) {
+            selectedEmpNumber = empNumber;
+            document.getElementById("modalEmpNumber").value = empNumber;
+            document.getElementById("approvalModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("approvalModal").style.display = "none";
+            selectedEmpNumber = null;
+            document.getElementById("modalEmpNumber").value = "";
+        }
+
+        function removeAccess() {
+            if (!selectedEmpNumber) {
+                alert("No employee selected.");
+                return;
+            }
+
+            const confirmed = confirm(`Are you sure you want to remove access for Employee #${selectedEmpNumber}?`);
+            if (!confirmed) return;
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            fetch(`http://localhost:8082/app/org/removeAccess/${selectedEmpNumber}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+            })
+                .then(res => res.json())
+                .then(response => {
+                    alert(response.data || "Access removed successfully.");
+                    closeModal();
+                    loadUploadedDocuments();
+                })
+                .catch(err => {
+                    console.error("Error while removing access:", err);
+                    alert("Failed to remove access.");
+                });
+        }
+
+        document.addEventListener("DOMContentLoaded", loadUploadedDocuments);
+    </script>
+
+</body>
+
+</html>

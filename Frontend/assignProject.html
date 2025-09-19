@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Assign Project</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            margin: 40px auto;
+            max-width: 1750px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #008080;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 5px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-yetToStart {
+            background-color: #f7d6ea;
+            color: #96537c;
+            border: 1px solid #96537c;
+        }
+
+        .status-inProgress {
+            background-color: #e0f0ff;
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+
+        .status-completed {
+            background-color: #e6f9ed;
+            color: #2e8b57;
+            border: 1px solid #2e8b57;
+        }
+
+        /* Modal Styles */
+        #statusModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            padding: 25px 30px;
+            z-index: 1000;
+            width: 350px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #statusModal h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        #statusModal p {
+            margin: 6px 0;
+        }
+
+        #statusModal label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        #statusSelect {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            outline-offset: 2px;
+            outline-color: #4caf50;
+        }
+
+        #saveStatusBtn {
+            background-color: #4caf50;
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+            font-size: 1rem;
+        }
+
+        #saveStatusBtn:hover {
+            background-color: #388e3c;
+        }
+
+        #cancelStatusBtn {
+            background-color: transparent;
+            border: none;
+            color: #555;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 12px;
+            font-size: 1rem;
+        }
+
+        #modalOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+        }
+
+        /* Cursor pointer for icons */
+        img.edit-icon {
+            cursor: pointer;
+            width: 22px;
+            height: 22px;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>📝 Assign Project Screen</marquee>
+
+    <div class="form-container">
+        <h2>Please Assign Project for employees</h2>
+        <table id="uploadedDocsTable">
+            <thead>
+                <tr>
+                    <th>Sr. No</th>
+                    <th>Project Id</th>
+                    <th>Project Name</th>
+                    <th>PM Name</th>
+                    <th>SM Name</th>
+                    <th>Start Date</th>
+                    <th>Expected End Date</th>
+                    <th>Actual End Date</th>
+                    <th>Project Status</th>
+                    <th>Team Count</th>
+                    <th>View Team</th>
+                    <th>Build Team</th>
+                    <th>Change Status</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal -->
+    <div id="statusModal">
+        <h3>Change Project Status</h3>
+        <p><strong>Project Name:</strong> <span id="modalProjectName"></span></p>
+        <p><strong>Start Date:</strong> <span id="modalStartDate"></span></p>
+        <p><strong>Expected End Date:</strong> <span id="modalExpectedEndDate"></span></p>
+        <p>
+            <label for="statusSelect">Status:</label>
+            <select id="statusSelect">
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+        </p>
+        <div style="text-align:right;">
+            <button id="cancelStatusBtn">Cancel</button>
+            <button id="saveStatusBtn">Save</button>
+        </div>
+    </div>
+    <div id="modalOverlay"></div>
+
+    <div class="top-right">
+        <a href="projectDetails.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        function loadUploadedDocuments() {
+            const token = localStorage.getItem("authToken");
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            fetch("http://localhost:8083/app/projects/getProjectsCreated", {
+                method: "GET",
+                headers: { "Authorization": "Bearer " + token },
+            })
+                .then(res => res.json())
+                .then(response => {
+                    if (response.status !== "success" || !Array.isArray(response.data)) {
+                        alert("Failed to load data.");
+                        return;
+                    }
+
+                    const tableBody = document.querySelector("#uploadedDocsTable tbody");
+                    tableBody.innerHTML = "";
+
+                    function safeValue(val) {
+                        return val === null || val === undefined || val === "" ? "--" : val;
+                    }
+
+                    response.data.forEach((project, index) => {
+                        let statusClass = "";
+                        if (project.projectStatus === "Yet To Start") statusClass = "status-yetToStart";
+                        else if (project.projectStatus === "In Progress") statusClass = "status-inProgress";
+                        else if (project.projectStatus === "Completed") statusClass = "status-completed";
+
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${safeValue(project.id)}</td>
+                    <td>${safeValue(project.projectName)}</td>
+                    <td>${safeValue(project.pmName)}</td>
+                    <td>${safeValue(project.smName)}</td>
+                    <td>${safeValue(project.startDate)}</td>
+                    <td>${safeValue(project.expectedEndDate)}</td>
+                    <td>${safeValue(project.actualEndDate)}</td>
+                    <td><span class="status-badge ${statusClass}">${project.projectStatus}</span></td>
+                    <td>${safeValue(project.teamCount)}</td>
+                    <td>
+                        <img src="view.png" alt="view" class="view-icon"
+                            style="width: 18px; height: 18px; cursor: pointer;"
+                            data-project-id="${project.id}">
+                    </td>
+                    <td>
+                        <img src="incorporation.png" alt="add" class="add-icon"
+                            style="width: 22px; height: 22px; cursor: pointer;"
+                            data-project-id="${project.id}">
+                    </td>
+                    <td>
+                        <img src="pencil.png" alt="edit" class="edit-icon"
+                            style="width: 22px; height: 22px; cursor: pointer;"
+                            data-project-id="${project.id}"
+                            data-project-name="${project.projectName}"
+                            data-start-date="${project.startDate}"
+                            data-expected-end-date="${project.expectedEndDate}"
+                            data-project-status="${project.projectStatus}">
+                    </td>
+                    <td>
+                        <img src="trash.png" alt="Delete" class="trash-icon"
+                            style="width: 22px; height: 22px; cursor: pointer;"
+                            data-project-name="${project.projectName}"
+                            data-start-date="${project.startDate}"
+                            data-expected-end-date="${project.expectedEndDate}">
+                    </td>
+                `;
+                        tableBody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error("Fetch error:", error);
+                    alert("Error loading data.");
+                });
+        }
+
+        // ---- EVENT DELEGATION FOR ALL ICONS ----
+        document.querySelector("#uploadedDocsTable tbody").addEventListener("click", function (event) {
+            const target = event.target;
+            const token = localStorage.getItem("authToken");
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // --- VIEW TEAM ---
+            if (target.classList.contains("view-icon")) {
+                const projectId = target.getAttribute("data-project-id");
+                window.location.href = `teammetsData.html?projectId=${projectId}`;
+                return;
+            }
+
+            // --- BUILD TEAM ---
+            if (target.classList.contains("add-icon")) {
+                const projectId = target.getAttribute("data-project-id");
+                localStorage.setItem("selectedProjectId", projectId);
+                window.location.href = "assignTeam.html";
+                return;
+            }
+
+            // --- DELETE PROJECT ---
+            if (target.classList.contains("trash-icon")) {
+                const projectName = target.getAttribute("data-project-name");
+                const startDate = target.getAttribute("data-start-date");
+                const expectedEndDate = target.getAttribute("data-expected-end-date");
+                const confirmDelete = confirm(`Delete project "${projectName}"?`);
+                if (!confirmDelete) return;
+
+                fetch("http://localhost:8083/app/projects/deleteProject", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({ projectName, startDate, expectedEndDate })
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        alert(data.data || "Project deleted successfully.");
+                        loadUploadedDocuments();   // reload table
+                    })
+                    .catch(err => {
+                        console.error("Delete error:", err);
+                        alert("Failed to delete project.");
+                    });
+                return;
+            }
+
+            // --- CHANGE STATUS (MODAL) ---
+            if (target.classList.contains("edit-icon")) {
+                const projectId = target.getAttribute("data-project-id");
+                const projectName = target.getAttribute("data-project-name");
+                const startDate = target.getAttribute("data-start-date");
+                const expectedEndDate = target.getAttribute("data-expected-end-date");
+                const projectStatus = target.getAttribute("data-project-status");
+
+                // Fill modal
+                document.getElementById("modalProjectName").textContent = projectName;
+                document.getElementById("modalStartDate").textContent = startDate;
+                document.getElementById("modalExpectedEndDate").textContent = expectedEndDate;
+                document.getElementById("statusSelect").value = projectStatus;
+
+                // Show modal and overlay
+                const modal = document.getElementById("statusModal");
+                const overlay = document.getElementById("modalOverlay");
+                modal.style.display = "block";
+                overlay.style.display = "block";
+
+                function closeModal() {
+                    modal.style.display = "none";
+                    overlay.style.display = "none";
+                    saveBtn.removeEventListener("click", saveHandler);
+                    cancelBtn.removeEventListener("click", closeModal);
+                    overlay.removeEventListener("click", closeModal);
+                }
+
+                function saveHandler() {
+                    const selectedStatus = document.getElementById("statusSelect").value;
+                    fetch("http://localhost:8083/app/projects/statusChange", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify({ projectId: parseInt(projectId, 10), projectStatus: selectedStatus }),
+                    })
+                        .then(response => {
+                            if (!response.ok) throw new Error("Failed to update status");
+                            return response.json();
+                        })
+                        .then(data => {
+                            alert("Project status updated successfully");
+                            target.closest("tr").querySelector(".status-badge").textContent = selectedStatus;
+                            closeModal();
+                        })
+                        .catch(err => alert("Error: " + err.message));
+                }
+
+                const saveBtn = document.getElementById("saveStatusBtn");
+                const cancelBtn = document.getElementById("cancelStatusBtn");
+
+                cancelBtn.addEventListener("click", closeModal);
+                overlay.addEventListener("click", closeModal);
+
+                saveBtn.removeEventListener("click", saveHandler); 
+                saveBtn.addEventListener("click", saveHandler);
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", loadUploadedDocuments);
+
+    </script>
+</body>
+
+</html>

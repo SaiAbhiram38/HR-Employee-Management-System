@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .profile-container {
+            position: absolute;
+            top: 100px;
+            right: 30px;
+            background-color: #f3f1effb;
+            padding: 20px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #008080;
+            margin-bottom: 15px;
+        }
+
+        .profile-header h2 {
+            font-size: 1.4rem;
+            color: #333;
+            margin: 0;
+            padding-bottom: 4px;
+            flex-grow: 1;
+        }
+
+        .logout-btn,
+        .signin-btn {
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .logout-btn {
+            background-color: #f10f0f;
+        }
+
+        .logout-btn:hover {
+            background-color: #e2041e;
+        }
+
+        .signin-btn {
+            background-color: #02fa7e;
+        }
+
+        .signin-btn:hover {
+            background-color: #05da6f;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-details {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        #uploadBtn {
+            display: none;
+            padding: 8px 12px;
+            background-color: #008080;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .form-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 35px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #335;
+            margin-bottom: 30px;
+            font-family: 'Lora', serif;
+        }
+
+        .button {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px 25px;
+            max-width: 500px;
+            margin: 40px auto;
+        }
+
+        .button a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .button button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 200px;
+            height: 60px;
+            text-align: center;
+        }
+
+        .button button:hover {
+            background-color: #015e5e;
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 50px;
+        }
+
+        .image-container img {
+            width: 650px;
+            height: 410px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        #signOutFinalBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #logoutFinalBtn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        #cancelLogoutBtn {
+            background-color: #ccc;
+            color: black;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>🧑‍💼 Users Platform</marquee>
+
+    <!-- Profile -->
+    <div class="profile-container">
+        <div class="profile-header">
+            <h2>About Me!</h2>
+            <button class="signin-btn" id="signInBtn">Sign In</button>
+            <button class="logout-btn" id="logoutBtn">LogOut</button>
+        </div>
+        <div class="profile-section">
+            <div id="imageWrapper">
+                <img id="profileImg" alt="Profile Image"
+                    style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 2px solid #008080; display: none;" />
+                <button id="uploadBtn"
+                    style="display: none; padding: 0; border: none; background: none; cursor: pointer;">
+                    <img src="defaultUser.jpg" alt="Upload Image"
+                        style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 2px dashed #008080;" />
+                </button>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;" />
+            </div>
+            <div class="profile-details">
+                <div><strong>Name:</strong> <span id="profileUserName"></span></div>
+                <div><strong>Emp Number:</strong> <span id="profileEmpNumber"></span></div>
+                <div><strong>Email:</strong> <span id="profileEmail"></span></div>
+                <div><strong>RM:</strong> <span id="profileManagerName"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <h1>Welcome to Your Workplace Companion</h1>
+    </div>
+
+    <div class="button">
+        <button><a href="details.html">User Info</a></button>
+        <button><a href="organizationDetails.html">Org Info</a></button>
+        <button><a href="projectDetails.html">Projects & Assets</a></button>
+    </div>
+
+    <div class="image-container">
+        <img src="ErrorTechnologie.png" alt="Welcome Image">
+    </div>
+
+    <!-- Logout Modal -->
+    <div id="logoutModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Attendance Details</h3>
+            <div id="logDetails" style="text-align: left; font-size: 1rem; margin-top: 10px;">
+                <p><strong>Emp Number:</strong> <span id="modalEmpNumber"></span></p>
+                <p><strong>Emp Name:</strong> <span id="modalEmpName"></span></p>
+                <p><strong>Date:</strong> <span id="modalDate"></span></p>
+                <p><strong>Login Time:</strong> <span id="modalLoginTime"></span></p>
+                <p><strong>Duration: </strong><span id="modalDuration"></span></p>
+            </div>
+            <div class="modal-buttons">
+                <button id="signOutFinalBtn">Sign Out</button>
+                <button id="logoutFinalBtn">Logout</button>
+                <button id="cancelLogoutBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const empNumber = localStorage.getItem("empNumber");
+            const token = localStorage.getItem("authToken");
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (empNumber) {
+                const img = document.getElementById("profileImg");
+                const uploadBtn = document.getElementById("uploadBtn");
+
+                fetch(`http://localhost:8081/app/getProfileImage/${empNumber}`, {
+                    method: "GET",
+                    headers: { "Authorization": "Bearer " + token },
+                })
+                    .then(response => {
+                        if (!response.ok) throw new Error("Image not found");
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const imageUrl = URL.createObjectURL(blob);
+                        img.src = imageUrl;
+                        img.style.display = "block";
+                        uploadBtn.style.display = "none";
+                    })
+                    .catch(() => {
+                        img.style.display = "none";
+                        uploadBtn.style.display = "block";
+                    });
+
+                fetch(`http://localhost:8081/app/getProfileInfo/${empNumber}`, {
+                    method: "GET",
+                    headers: { "Authorization": "Bearer " + token },
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        const profile = data.data;
+                        document.getElementById("profileUserName").textContent = `${profile.firstName} ${profile.lastName}`;
+                        document.getElementById("profileEmpNumber").textContent = profile.empNumber;
+                        document.getElementById("profileEmail").textContent = profile.email;
+                        document.getElementById("profileManagerName").textContent = profile.managerName;
+                    });
+
+                // Attendance Sign In
+                document.getElementById("signInBtn").addEventListener("click", () => {
+                    fetch(`http://localhost:8082/app/org/loginTime/${empNumber}`, {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer " + token,
+                            "Content-Type": "application/json"
+                        }
+                    })
+                        .then(res => res.json())
+                        .then(response => {
+                            alert(response.status === "success" ? response.data : "Attendance already started");
+                        })
+                        .catch(() => alert("Something went wrong while starting attendance."));
+                });
+
+                const logoutBtn = document.getElementById("logoutBtn");
+                logoutBtn.addEventListener("click", function () {
+                    // Show modal
+                    const modal = document.getElementById("logoutModal");
+                    modal.classList.remove("hidden");
+
+                    // Fetch login/logout details
+                    fetch(`http://localhost:8082/app/org/getLogInOutDetails/${empNumber}`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    })
+                        .then(res => res.json())
+                        .then(response => {
+                            if (response.status === "success") {
+                                const details = response.data;
+                                document.getElementById("modalEmpNumber").textContent = details.empNumber;
+                                document.getElementById("modalEmpName").textContent = details.empName;
+                                document.getElementById("modalDate").textContent = details.date;
+                                document.getElementById("modalLoginTime").textContent = details.loginTime.replace("T", " ");
+                                document.getElementById("modalDuration").textContent = details.timeSpent + " Min";
+                            } else {
+                                document.getElementById("logDetails").innerHTML = "<p>Please Sign in to Attendance First.</p>";
+                            }
+                        })
+                        .catch(() => {
+                            document.getElementById("logDetails").innerHTML = "<p>Error loading details. Please refresh the browser.</p>";
+                        });
+                });
+                // Sign Out: stop timer & logout
+                document.getElementById("signOutFinalBtn").addEventListener("click", () => {
+                    fetch(`http://localhost:8082/app/org/logoutTime/${empNumber}`, {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer " + token,
+                            "Content-Type": "application/json"
+                        }
+                    })
+                        .then(res => res.json())
+                        .then(response => {
+                            alert("Signed out: " + response.data);
+                            localStorage.clear();
+                            window.location.href = "UserLogin.html";
+                        })
+                        .catch(() => {
+                            alert("Sign out failed.");
+                            localStorage.clear();
+                            window.location.href = "UserLogin.html";
+                        });
+                });
+
+                // Logout only
+                document.getElementById("logoutFinalBtn").addEventListener("click", () => {
+                    localStorage.clear();
+                    window.location.href = "UserLogin.html";
+                });
+
+                // Cancel popup
+                document.getElementById("cancelLogoutBtn").addEventListener("click", () => {
+                    document.getElementById("logoutModal").classList.add("hidden");
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

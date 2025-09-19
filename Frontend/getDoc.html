@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uploaded Documents</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f1f0f0;
+    }
+
+    marquee {
+      background-color: #008080;
+      color: white;
+      padding: 15px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      font-family: 'Lora', serif;
+    }
+
+    .form-container {
+      margin: 40px auto;
+      max-width: 1000px;
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+      font-family: 'Lora', serif;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-spacing: 0;
+    }
+
+    th,
+    td {
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background-color: #008080;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .back-button {
+      display: block;
+      margin: 30px auto 0;
+      padding: 12px 20px;
+      font-size: 1rem;
+      color: white;
+      background-color: #008080;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      text-decoration: none;
+      text-align: center;
+      width: fit-content;
+    }
+
+    .back-button:hover {
+      background-color: #015e5e;
+    }
+  </style>
+</head>
+
+<body>
+
+  <marquee>📑 Uploaded Documents</marquee>
+
+  <div class="form-container">
+    <h2>Uploaded Documents</h2>
+    <table id="uploadedDocsTable">
+      <thead>
+        <tr>
+          <th>Employee Code</th>
+          <th>Display Name</th>
+          <th>Document Type</th>
+          <th>Document Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows will be populated dynamically -->
+      </tbody>
+    </table>
+  </div>
+
+  <a class="back-button" href="documents.html">⬅️ Back to Upload Page</a>
+
+  <script>
+    function loadUploadedDocuments() {
+      const empCode = localStorage.getItem("empCode");
+      const displayName = localStorage.getItem("userName");
+      const token = localStorage.getItem("authToken");
+
+      if (!empCode || !displayName) {
+        alert("empCode or displayName not found in localStorage.");
+        return;
+      }
+
+      if (!token) {
+        alert("No token found. Please login again.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      fetch(`http://localhost:8081/app/documents/getDocument/${empCode}`,
+        {
+          method: "GET",
+          headers: {
+            "Authorization": "Bearer " + token
+          },
+        })
+        .then(response => response.json())
+        .then(response => {
+          console.log("Backend response:", response);
+          const tableBody = document.querySelector("#uploadedDocsTable tbody");
+          tableBody.innerHTML = ""; // Clear existing rows
+
+          if (response.status === "success" && Array.isArray(response.Data)) {
+            const docs = response.Data;
+
+            if (docs.length === 0) {
+              const row = document.createElement("tr");
+              row.innerHTML = `<td colspan="4">No documents found for employee ${empCode}</td>`;
+              tableBody.appendChild(row);
+              return;
+            }
+
+            docs.forEach(doc => {
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                <td>${empCode}</td>
+                <td>${displayName}</td>
+                <td>${doc.documentType}</td>
+                <td>${doc.documentName}</td>
+              `;
+              tableBody.appendChild(row);
+            });
+          } else {
+            alert("No Documents are available please upload documents.");
+          }
+        })
+        .catch(error => {
+          console.error("Error loading documents:", error);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      loadUploadedDocuments();
+    });
+  </script>
+
+</body>
+
+</html>

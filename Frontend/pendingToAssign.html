@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending to Assign</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 35px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 30px;
+            font-family: 'Lora', serif;
+        }
+
+        .button {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .button a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .button button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .button button:hover {
+            background-color: #015e5e;
+        }
+
+        /* 🔹 FIXED SIDEBAR ISSUE */
+        .sidebar {
+            position: fixed;
+            top: 100px;
+            left: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-height: calc(100vh - 120px);
+            /* prevent overflow */
+            overflow-y: auto;
+            /* enable scroll if too many buttons */
+        }
+
+        .sidebar h2 {
+            margin: 0 0 10px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .sidebar button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-align: left;
+        }
+
+        .sidebar button:hover {
+            background-color: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 200px;
+        }
+
+        img {
+            width: 500px;
+            height: 500px;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div>
+        <marquee>📝Pending to Assign Screen</marquee>
+    </div>
+
+    <div class="sidebar">
+        <h2>🔍 View Pending Details</h2>
+
+        <button id="generateOfferLetterBtn" onclick="location.href='generateOfferLetter.html'">📝 Generate Offer
+            Letter</button>
+        <button id="noEmpNumberBtn" onclick="location.href='noEmpNumber.html'">2️⃣ Employees to get Employee
+            Number</button>
+        <button id="noRoleBtn" onclick="location.href='noRole.html'">📝 Employees to get Role</button>
+        <button id="noSalaryBtn" onclick="location.href='noSalary.html'">👤 Employees to get Salary</button>
+        <button id="noManagerBtn" onclick="location.href='noManager.html'">👤 Employees to get Manager</button>
+        <button id="resignationBtn" onclick="location.href='resignationList.html'">📝 Resignation Request</button>
+        <button id="removeAccessBtn" onclick="location.href='removeAccess.html'">📝 Remove Access</button>
+        <button id="generateExpLetterBtn" onclick="location.href='generateExperienceLetter.html'">📝 Generate Experience
+            Letter</button>
+        <button id="assignCalanderBtn" onclick="location.href='leaveCalander.html'">📝 Create Leave Calander</button>
+        <button id="assignTrainingsBtn" onclick="location.href='trainings.html'">📝 Create Trainings</button>
+
+    </div>
+
+    <div class="top-right">
+        <a href="organizationDetails.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <div class="image-container">
+        <img src="work-in-progress.png" alt="pending image">
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Helper function to reduce repetition
+            function fetchAndUpdate(url, buttonId, label) {
+                fetch(url, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.json().then(data => {
+                                throw new Error(data.description || "Failed to fetch data");
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        const count = data.count || 0;
+                        const btn = document.getElementById(buttonId);
+                        if (btn) {
+                            btn.textContent = `${label} (${count})`;
+                        }
+                    })
+                    .catch(err => {
+                        console.error(`Failed to fetch ${label.toLowerCase()} data:`, err);
+                    });
+            }
+            fetchAndUpdate('http://localhost:8081/app/getNoEmpNumberCount', 'generateOfferLetterBtn', '📝 Generate Offer Letter');
+            fetchAndUpdate('http://localhost:8081/app/getNoRoleCount', 'noRoleBtn', '📝 Employees to get Role');
+            fetchAndUpdate('http://localhost:8082/app/org/getNoManagerCount', 'noManagerBtn', '👤 Employees to get Manager');
+            fetchAndUpdate('http://localhost:8081/app/getNoEmpNumberCount', 'noEmpNumberBtn', '👤 Employees to get Emp Number');
+            fetchAndUpdate('http://localhost:8081/app/getNoSalaryCount', 'noSalaryBtn', '👤 Employees to get Salary');
+            fetchAndUpdate('http://localhost:8082/app/org/getResignationReq', 'resignationBtn', '📝 Resignation Request');
+            fetchAndUpdate('http://localhost:8082/app/org/removeAccessList', 'removeAccessBtn', '📝 Remove Access');
+            fetchAndUpdate('http://localhost:8082/app/org/ResApprovedListList', 'generateExpLetterBtn', '📝 Generate Experience Letter');
+        });
+    </script>
+
+</body>
+
+</html>

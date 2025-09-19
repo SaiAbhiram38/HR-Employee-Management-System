@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asset Approvals</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            margin: 40px auto;
+            max-width: 1600px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: #008080;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f7faff;
+        }
+
+        .back-button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 24px;
+            font-size: 1rem;
+            color: white;
+            background-color: #008080;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            width: 10%;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background-color: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #e0f0ff;
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+
+        .submit {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .submit:hover {
+            background-color: #015e5e;
+        }
+
+        /* Modal Enhancements */
+        #approvalModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #approvalModal .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        #approvalModal h3 {
+            margin-top: 0;
+            font-size: 1.4rem;
+            color: #333;
+        }
+
+        #approvalModal input,
+        #approvalModal textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        #approvalModal button {
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            margin-top: 5px;
+            margin-left: 5px;
+        }
+
+        #approvalModal .approve-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        #approvalModal .reject-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        #approvalModal .cancel-btn {
+            background-color: #e0e0e0;
+            color: #333;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <marquee>🔔 Asset Approvals</marquee>
+
+    <div class="form-container">
+        <h2>Asset Approvals</h2>
+
+        <table id="appliedAssetRequestsTable">
+            <thead>
+                <tr>
+                    <th>Sr. no</th>
+                    <th>Employee Number</th>
+                    <th>Employee Name</th>
+                    <th>Request Type</th>
+                    <th>Item Name</th>
+                    <th>Description</th>
+                    <th>Priority</th>
+                    <th>Requested Date</th>
+                    <th>Admin Remark</th>
+                    <th>Resolved Date</th>
+                    <th>Created By</th>
+                    <th>RequestStatus</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Approval Modal -->
+    <div id="approvalModal">
+        <div class="modal-content">
+            <h3>Asset Request Approval</h3>
+            <input type="hidden" id="requestId" />
+            <!-- 
+            <label>Manager Emp Number:</label>
+            <input type="text" id="empNumber" readonly /> -->
+
+            <label>Admin Remark:</label>
+            <textarea id="adminRemark" rows="4"></textarea>
+
+            <div style="text-align:right;">
+                <button class="approve-btn" onclick="submitApproval('APPROVED')">Approve</button>
+                <button class="reject-btn" onclick="submitApproval('REJECTED')">Reject</button>
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <button type="button" class="submit" onclick="window.location.href='getAllAssetApprovedData.html'">➡️ Check
+            Approved
+            Data</button>
+    </div>
+
+    <div class="top-right">
+        <a href="projectDetails.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        let allReq = [];
+
+        function renderTable(filteredData, empNumber) {
+            const tableBody = document.querySelector("#appliedAssetRequestsTable tbody");
+            tableBody.innerHTML = "";
+
+            if (filteredData.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="13">No data found for selected status.</td>`;
+                tableBody.appendChild(row);
+                return;
+            }
+
+            function safeValue(val) {
+                return (val === null || val === undefined || val === "") ? "--" : val;
+            }
+
+            filteredData.forEach((det, index) => {
+                let statusClass = "";
+                if (det.requestStatus === "PENDING") statusClass = "status-pending";
+
+                const row = document.createElement("tr");
+                row.setAttribute("data-id", det.id);
+                row.setAttribute("data-empNumber", det.empNumber);
+                row.setAttribute("data-requestedDate", det.requestedDate);
+                row.setAttribute("data-itemName", det.itemName);
+
+                row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${safeValue(det.empNumber)}</td>
+                <td>${safeValue(det.empName)}</td>
+                <td>${safeValue(det.requestType)}</td>
+                <td>${safeValue(det.itemName)}</td>
+                <td>${safeValue(det.description)}</td>
+                <td>${safeValue(det.priority)}</td>
+                <td>${safeValue(det.requestedDate)}</td>
+                <td>${safeValue(det.adminRemark)}</td>
+                <td>${safeValue(det.resolvedDate)}</td>
+                <td>${safeValue(det.createdBy)}</td>
+                <td><span class="status-badge ${statusClass}">${det.requestStatus}</span></td>
+                <td>
+                    <img src="pencil.png" alt="Edit" style="width:18px; cursor:pointer;" 
+                        onclick="openApprovalModal(this)"/>
+                </td>
+            `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function loadLeavesApplied() {
+            const empNumber = localStorage.getItem("empNumber");
+            const token = localStorage.getItem("authToken")
+            if (!empNumber) {
+                alert("empNumber not found in localStorage.");
+                return;
+            }
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            fetch(`http://localhost:8083/app/asset/assetRequestsForApprovals`, {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+            })
+                .then(response => response.json())
+                .then(response => {
+                    if (response.status === "success" && Array.isArray(response.data)) {
+                        allReq = response.data;
+                        renderTable(allReq, empNumber);
+                    } else {
+                        alert("No Applied asset requests are available.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error loading requests:", error);
+                });
+        }
+
+        function filterReq(status) {
+            const empNumber = localStorage.getItem("empNumber");
+            let filtered = allReq;
+
+            if (status !== "ALL") {
+                filtered = allReq.filter(req => req.requestStatus === status);
+            }
+
+            renderTable(filtered, empNumber);
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadLeavesApplied();
+
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+                    this.classList.add("active");
+
+                    const status = this.getAttribute("data-status");
+                    filterReq(status);
+                });
+            });
+        });
+
+        // Open modal and set data from row
+        function openApprovalModal(editIcon) {
+            const row = editIcon.closest("tr");
+            document.getElementById("requestId").value = row.getAttribute("data-id");
+            document.getElementById("approvalModal").setAttribute("data-empNumber", row.getAttribute("data-empNumber"));
+            document.getElementById("approvalModal").setAttribute("data-requestedDate", row.getAttribute("data-requestedDate"));
+            document.getElementById("approvalModal").setAttribute("data-itemName", row.getAttribute("data-itemName"));
+
+            document.getElementById("adminRemark").value = "";
+            document.getElementById("approvalModal").style.display = "flex";
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById("approvalModal").style.display = "none";
+        }
+
+        // Submit approval/rejection
+        function submitApproval(status) {
+            const modal = document.getElementById("approvalModal");
+            const id = document.getElementById("requestId").value;
+            const adminRemark = document.getElementById("adminRemark").value;
+
+            const empNumber = modal.getAttribute("data-empNumber");
+            const requestedDate = modal.getAttribute("data-requestedDate");
+            const itemName = modal.getAttribute("data-itemName");
+
+            const updatedBy = localStorage.getItem("empNumber"); // local emp stored in DB as updatedBy
+            const token = localStorage.getItem("authToken")
+
+            if (!updatedBy) {
+                alert("empNumber not found in localStorage.");
+                return;
+            }
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const payload = {
+                id: parseInt(id),
+                adminRemark: adminRemark,
+                requestStatus: status,
+                updatedBy: parseInt(updatedBy)
+            };
+
+            fetch(`http://localhost:8083/app/asset/approveAssetRequest/${empNumber}/${requestedDate}/${itemName}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify(payload)
+            })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error("Server returned " + res.status);
+                    }
+                    return res.json();
+                })
+                .then(response => {
+                    alert(response.message || "Approval successful");
+                    closeModal();
+                    location.reload();
+                })
+                .catch(err => {
+                    console.error("Approval error:", err);
+                    alert("Error while submitting approval");
+                });
+        }
+    </script>
+
+
+</body>
+
+</html>
+
+</html>

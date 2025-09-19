@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Calander</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            /* Important! */
+            border-spacing: 0 10px;
+            /* 10px vertical spacing only */
+        }
+
+        table td {
+            padding: 8px 12px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            /* Slightly smaller label */
+            color: #333;
+            margin-bottom: 35px;
+        }
+
+        .header{
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+        }
+
+        input,
+        select {
+            width: 90%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .main-btn {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .main-btn:hover {
+            background-color: #015e5e;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error {
+            color: red;
+            font-size: 0.9rem;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>📅 Assign Trainings Screen</marquee>
+
+    <div class="container">
+        <h2 class="header">Assign Trainings</h2>
+        <form id="assignTrainingsForm">
+
+            <table>
+                <tr>
+                    <td><h2>Title:</h2></td>
+                    <td><input type="text" id="title" name="title" required></td>
+
+                    <td><h2>Mentor Name:</h2></td>
+                    <td><input type="text" id="trainerName" name="trainerName" required></td>
+                </tr>
+
+                <tr>
+                    <td><h2>Vidible From:</h2></td>
+                    <td><input type="date" id="visibleFrom" name="visibleFrom" required></td>
+
+                    <td><h2>Start Date:</h2></td>
+                    <td><input type="date" id="startDate" name="startDate" required></td>
+                </tr>
+
+                <tr>
+                    <td><h2>End Date:</h2></td>
+                    <td><input type="date" id="endDate" name="endDate" required></td>
+
+                    <td><h2>Location:</h2></td>
+                    <td>
+                        <select required name="location" id="location">
+                            <option value="">Select</option>
+                            <option>Conference Room</option>
+                            <option>Training Room</option>
+                            <option>New Joiners Room</option>
+                    </select>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><h2>Department:</h2></td>
+                    <td><input type="text" id="department" name="department" required></td>
+
+                    <td><h2>Description:</h2></td>
+                    <td><input type="text" id="description" name="description" required></td>
+                </tr>
+            </table>
+            
+            <div id="error" class="error hidden"></div>
+
+            <div class="button-row">
+                <button type="submit" class="main-btn">Submit</button>
+            </div>
+        </form>
+
+    </div>
+
+    <div class="button-row">
+        <button type="button" class="main-btn" onclick="window.location.href='createdTrainingsList.html'">
+            ➡️ Check Trainings created
+        </button>
+    </div>
+
+
+    <div class="top-right">
+        <a href="pendingToAssign.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("assignTrainingsForm").addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const title = document.getElementById("title").value.trim();
+                const trainerName = document.getElementById("trainerName").value.trim();
+                const visibleFrom = document.getElementById("visibleFrom").value.trim();
+                const startDate = document.getElementById("startDate").value.trim();
+                const endDate = document.getElementById("endDate").value.trim();
+                const location = document.getElementById("location").value.trim();
+                const department = document.getElementById("department").value.trim();
+                const description = document.getElementById("description").value.trim();
+                const errorDiv = document.getElementById("error");
+
+                errorDiv.classList.add("hidden");
+                const createdBy = localStorage.getItem("empNumber");
+
+                const payload = {
+                    title,
+                    trainerName,
+                    visibleFrom,
+                    startDate,
+                    endDate,
+                    location,
+                    department,
+                    description,
+                    createdBy: createdBy
+                };
+                const token = localStorage.getItem("authToken");
+                if (!token) {
+                    alert("No token found. Please login again.");
+                    window.location.href = "login.html";
+                    return;
+                }
+                fetch("http://localhost:8082/app/org/createTraining", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(payload)
+                })
+                    .then(response => {
+                        return response.json().then(data => ({
+                            status: response.status,
+                            ok: response.ok,
+                            body: data
+                        }));
+                    })
+                    .then(res => {
+                        if (res.ok && res.body && res.body.data) {
+                            alert(res.body.data);
+                            document.getElementById("assignTrainingsForm").reset();
+                        } else {
+                            let msg = res.body.data || "Error creating Training. Please try again.";
+                            errorDiv.textContent = msg;
+                            errorDiv.classList.remove("hidden");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        errorDiv.textContent = "Error creating Training. Please try again.";
+                        errorDiv.classList.remove("hidden");
+                    });
+            });
+        });
+    </script>
+
+
+</body>
+
+</html>

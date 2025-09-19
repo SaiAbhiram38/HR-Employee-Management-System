@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trainings List</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            margin: 40px auto;
+            max-width: 1600px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #008080;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 5px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-yetToStart {
+            background-color: #f7d6ea;
+            color: #96537c;
+            border: 1px solid #96537c;
+        }
+
+        .status-inProgress {
+            background-color: #e0f0ff;
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+
+        .status-completed {
+            background-color: #e6f9ed;
+            color: #2e8b57;
+            border: 1px solid #2e8b57;
+        }
+
+        /* Cursor pointer for icons */
+        img.edit-icon {
+            cursor: pointer;
+            width: 22px;
+            height: 22px;
+        }
+
+        .centered-cell {
+            text-align: center;
+        }
+
+        /* Modal Styles */
+        #statusModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            padding: 25px 30px;
+            z-index: 1000;
+            width: 350px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #statusModal h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        #statusModal p {
+            margin: 6px 0;
+        }
+
+        #statusModal label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        #statusSelect {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            outline-offset: 2px;
+            outline-color: #4caf50;
+        }
+
+        #saveStatusBtn {
+            background-color: #4caf50;
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+            font-size: 1rem;
+        }
+
+        #saveStatusBtn:hover {
+            background-color: #388e3c;
+        }
+
+        #cancelStatusBtn {
+            background-color: transparent;
+            border: none;
+            color: #555;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 12px;
+            font-size: 1rem;
+        }
+
+        #modalOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>📝 List of Trainings </marquee>
+    <div class="form-container">
+        <h2>Below are the list of Trainings to Register</h2>
+        <table id="createdTrainings">
+            <thead>
+                <tr>
+                    <th>Sr. No</th>
+                    <th>Title</th>
+                    <th>Trainer Name</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Location</th>
+                    <th>Department</th>
+                    <th>Description</th>
+                    <th>Training Status</th>
+                    <th>Register</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="top-right">
+        <a href="organizationDetails.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <!-- Modal -->
+    <div id="statusModal">
+        <h3>Change Training Status</h3>
+        <p><strong>Title:</strong> <span id="modalTitle"></span></p>
+        <p><strong>Start Date:</strong> <span id="modalStartDate"></span></p>
+        <p><strong>End Date:</strong> <span id="modalEndDate"></span></p>
+        <div style="text-align:right;">
+            <button id="cancelStatusBtn">Cancel</button>
+            <button id="saveStatusBtn">Register</button>
+        </div>
+    </div>
+    <div id="modalOverlay"></div>
+
+    <script>
+        function createdTrainings() {
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+            fetch("http://localhost:8082/app/org/trainingsList", {
+                method: "GET",
+                headers: { "Authorization": "Bearer " + token },
+            })
+                .then(res => res.json())
+                .then(response => {
+                    if (response.status !== "success" || !Array.isArray(response.data)) {
+                        alert("Failed to load data.");
+                        return;
+                    }
+                    const tableBody = document.querySelector("#createdTrainings tbody");
+                    tableBody.innerHTML = "";
+                    function safeValue(val) {
+                        return val === null || val === undefined || val === "" ? "--" : val;
+                    }
+
+
+                    if (response.data.length === 0) {
+                        const row = document.createElement("tr");
+                        row.innerHTML = `<td colspan="11" class="centered-cell">No data found.</td>`;
+                        tableBody.appendChild(row);
+                        return;
+                    }
+
+                    response.data.forEach((trainings, index) => {
+                        let statusClass = "";
+                        if (trainings.trainingStatus === "Yet To Start") statusClass = "status-yetToStart";
+                        else if (trainings.trainingStatus === "In Progress") statusClass = "status-inProgress";
+                        else if (trainings.trainingStatus === "Completed") statusClass = "status-completed";
+                        const row = document.createElement("tr");
+
+                        row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${safeValue(trainings.title)}</td>
+                        <td>${safeValue(trainings.trainerName)}</td>
+                        <td>${safeValue(trainings.startDate)}</td>
+                        <td>${safeValue(trainings.endDate)}</td>
+                        <td>${safeValue(trainings.location)}</td>
+                        <td>${safeValue(trainings.department)}</td>
+                        <td>${safeValue(trainings.description)}</td>
+                        <td><span class="status-badge ${statusClass}">${safeValue(trainings.trainingStatus)}</span></td>
+                        <td>
+                            <img 
+                                src="pencil.png" alt="edit" class="edit-icon"
+                                style="width: 22px; height: 22px; cursor: pointer;"
+                                data-title-name="${safeValue(trainings.title)}"
+                                data-start-date="${safeValue(trainings.startDate)}"
+                                data-end-date="${safeValue(trainings.endDate)}"
+                            >
+                        </td>
+                        
+                    `;
+                        tableBody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error("Fetch error:", error);
+                    alert("Error loading data.");
+                });
+        }
+
+        // ---- EVENT DELEGATION FOR ALL ICONS ----
+        document.querySelector("#createdTrainings tbody").addEventListener("click", function (event) {
+            const target = event.target;
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+        });
+        document.querySelector("#createdTrainings tbody").addEventListener("click", function (event) {
+            const target = event.target;
+            const token = localStorage.getItem("authToken");
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Registration modal trigger
+            if (target.classList.contains("edit-icon")) {
+                const title = target.getAttribute("data-title-name");
+                const startDate = target.getAttribute("data-start-date");
+                const endDate = target.getAttribute("data-end-date");
+
+                // Fill modal with training details
+                document.getElementById("modalTitle").textContent = title;
+                document.getElementById("modalStartDate").textContent = startDate;
+                document.getElementById("modalEndDate").textContent = endDate;
+
+                const modal = document.getElementById("statusModal");
+                const overlay = document.getElementById("modalOverlay");
+                modal.style.display = "block";
+                overlay.style.display = "block";
+
+                function closeModal() {
+                    modal.style.display = "none";
+                    overlay.style.display = "none";
+                    saveBtn.removeEventListener("click", registerHandler);
+                    cancelBtn.removeEventListener("click", closeModal);
+                    overlay.removeEventListener("click", closeModal);
+                }
+
+                function registerHandler() {
+                    const empNumber = localStorage.getItem("empNumber");
+                    const empName = localStorage.getItem("userName");
+                    console.log(localStorage.getItem("empNumber")); 
+                    console.log(localStorage.getItem("userName"));   
+
+                    if (!empNumber || !empName) {
+                        alert("Employee info not found in local storage!");
+                        return;
+                    }
+                    fetch(`http://localhost:8082/app/org/registerTraining/${encodeURIComponent(title)}/${encodeURIComponent(startDate)}/${encodeURIComponent(endDate)}`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify({
+                            empNumber: empNumber,
+                            empName: empName
+                        })
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            alert(data.data || "Registered successfully!");
+                            closeModal();
+                        })
+                        .catch(err => {
+                            alert("Registration failed. Please try again.");
+                            closeModal();
+                        });
+                }
+
+                const saveBtn = document.getElementById("saveStatusBtn");
+                const cancelBtn = document.getElementById("cancelStatusBtn");
+
+                cancelBtn.addEventListener("click", closeModal);
+                overlay.addEventListener("click", closeModal);
+
+                saveBtn.removeEventListener("click", registerHandler);
+                saveBtn.addEventListener("click", registerHandler);
+            }
+        });
+
+
+        document.addEventListener("DOMContentLoaded", createdTrainings);
+    </script>
+</body>
+
+</html>

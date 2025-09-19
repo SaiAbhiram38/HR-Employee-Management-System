@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PersonalDetails</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        form {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 1500px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            /* Important! */
+            border-spacing: 0 10px;
+            /* 10px vertical spacing only */
+        }
+
+        table td {
+            padding: 8px 12px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            /* Slightly smaller label */
+            color: #333;
+            margin-bottom: 35px;
+        }
+
+        input,
+        select {
+            font-size: 1rem;
+            /* Larger input text */
+            padding: 12px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .submit {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .submit:hover {
+            background-color: #015e5e;
+        }
+
+        .small-button {
+            width: auto;
+            /* override width: 100% */
+            min-width: 100px;
+            /* optional: give a minimum width */
+            padding: 10px 20px;
+            /* adjust padding for smaller size */
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <marquee>📝 Personal Details</marquee>
+
+    <div style="display: flex; align-items: center; gap: 20px; margin: 20px 40px; justify-content: center;">
+        <div id="imageWrapper">
+            <img id="profileImg" alt="Profile Image"
+                style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 2px solid #008080; display: none;" />
+
+            <button id="uploadBtn" style="display: none; padding: 0; border: none; background: none; cursor: pointer;">
+                <img src="defaultUser.jpg" alt="Upload Image"
+                    style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 2px dashed #008080;" />
+            </button>
+
+            <input type="file" id="imageInput" accept="image/*" style="display: none;" />
+        </div>
+        <div style="font-size: 1.3rem; line-height: 1.6;">
+            <div><span id="profileUserName" style=" font-weight: bold;"></span></div>
+            <div><span id="profileEmpNumber"></span></div>
+            <div><span id="profileEmail"></span></div>
+            <div><span id="profileManagerName"></span></div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <form id="personalDetailsForm">
+            <h1>User Personal Details</h1>
+            <table>
+                <tr>
+                    <td>
+                        <h2>Employee Code:</h2>
+                    </td>
+                    <td><input type="number" name="empCode" required id="empCode" th:value="${empCode}" readonly /></td>
+
+                    <td>
+                        <h2>Employee Number:</h2>
+                    </td>
+                    <td><input type="number" name="empNumber" required id="empNumber" /></td>
+
+                    <td>
+                        <h2>Display Name:</h2>
+                    </td>
+                    <td><input type="text" name="displayName" id="displayName" /></td>
+                </tr>
+                <tr>
+                    <td>
+                        <h2>First Name:</h2>
+                    </td>
+                    <td><input type="text" name="firstName" id="firstName" /></td>
+
+
+                    <td>
+                        <h2>Last Name:</h2>
+                    </td>
+                    <td><input type="text" name="lastName" id="lastName" /></td>
+
+                    <td>
+                        <h2>City:</h2>
+                    </td>
+                    <td>
+                        <select required name="city" id="city">
+                            <option value="">Select</option>
+                            <option>NRT</option>
+                            <option>VNK</option>
+                            <option>GNT</option>
+                            <option>SAP</option>
+                            <option>HYD</option>
+                            <option>Chennai</option>
+                            <option>Bihar</option>
+                            <option>Bangalore</option>
+                            <option>Punjab</option>
+                            <option>Lucknow</option>
+                            <option>Kolkata</option>
+                            <option>New York City</option>
+                            <option>Los Angeles</option>
+                            <option>Chicago</option>
+                            <option>London</option>
+                            <option>Manchester</option>
+                            <option>Berlin</option>
+                            <option>Frankfurt</option>
+                            <option>Sydney</option>
+                            <option>Melbourne</option>
+                            <option>Toronto</option>
+                            <option>Montreal</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <h2>Country:</h2>
+                    </td>
+                    <td>
+                        <select required name="country" id="country">
+                            <option value="">Select</option>
+                            <option>India</option>
+                            <option>US</option>
+                            <option>UK</option>
+                            <option>Germany</option>
+                            <option>Australia</option>
+                            <option>Canada</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <h2>Pincode:</h2>
+                    </td>
+                    <td><input type="text" name="pincode" id="pincode" /></td>
+
+                    <td>
+                        <h2>Gender:</h2>
+                    </td>
+                    <td>
+                        <select required name="gender" id="gender">
+                            <option value="">Select</option>
+                            <option>M</option>
+                            <option>F</option>
+                            <option>T</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <h2>Blood Group:</h2>
+                    </td>
+                    <td>
+                        <select required name="bloodGroup" id="bloodGroup">
+                            <option value="">Select</option>
+                            <option>O+</option>
+                            <option>A+</option>
+                            <option>B+</option>
+                            <option>AB+</option>
+                            <option>O-</option>
+                            <option>B-</option>
+                            <option>A-</option>
+                            <option>AB-</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <h2>Experience:</h2>
+                    </td>
+                    <td><input type="number" name="experience" id="experience" /></td>
+
+                    <td>
+                        <h2>Father Name:</h2>
+                    </td>
+                    <td><input type="text" name="fatherName" id="fatherName" /></td>
+                </tr>
+                <tr>
+                    <td>
+                        <h2>Mother Name:</h2>
+                    </td>
+                    <td><input type="text" name="motherName" id="motherName" /></td>
+
+                    <td>
+                        <h2>Contact Number:</h2>
+                    </td>
+                    <td><input type="number" name="contactNumber" id="contactNumber" /></td>
+
+                    <td>
+                        <h2>Email:</h2>
+                    </td>
+                    <td><input type="email" name="email" id="email" /></td>
+                </tr>
+                <tr>
+                    <td>
+                        <h2>Date of Birth:</h2>
+                    </td>
+                    <td><input type="date" name="dateOfBirth" id="dateOfBirth" /></td>
+
+                    <td>
+                        <h2>Employee Salary:</h2>
+                    </td>
+                    <td><input type="integer" name="salary" id="salary" readonly /></td>
+                    <td>
+                        <h2>Manager Number:</h2>
+                    </td>
+                    <td><input type="integer" name="managerEmployeeCode" id="managerEmployeeCode" readonly /></td>
+                </tr>
+                <tr>
+                    <td>
+                        <h2>Manager Name:</h2>
+                    </td>
+                    <td><input type="text" name="managerEmployeeName" id="managerEmployeeName" readonly /></td>
+
+                    <td>
+                        <h2>Skills:</h2>
+                    </td>
+                    <td colspan="2">
+                        <input type="text" id="skills" name="skills" placeholder="e.g. Java, HTML, SQL" width="100%"/>
+                    </td>
+                    
+                </tr>
+                <td colspan="6" style="text-align: center;">
+                    <input class="submit small-button" type="submit" value="Submit" id="submitBtn" disabled />
+                </td>
+
+            </table>
+        </form>
+    </div>
+
+    <div class="top-right">
+        <a href="details.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+    <script src="Personaldetails.js"></script>
+    <script src="PersonalDetailsGet.js"></script>
+    <script src="profile.js"></script>
+</body>
+
+</html>

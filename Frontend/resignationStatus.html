@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resignation Status</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            margin: 40px auto;
+            max-width: 1700px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: #008080;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f7faff;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #e0f0ff;
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+
+        .status-approved {
+            background-color: #e6f9ed;
+            color: #2e8b57;
+            border: 1px solid #2e8b57;
+        }
+
+        .status-rejected {
+            background-color: #ffe6e6;
+            color: #d9534f;
+            border: 1px solid #d9534f;
+        }
+
+        .back-button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 24px;
+            font-size: 1rem;
+            color: white;
+            background-color: #008080;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            width: 12%;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background-color: #015e5e;
+        }
+
+        .filter-buttons {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .filter-buttons button {
+            padding: 10px 16px;
+            margin: 0 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            background-color: #008080;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .filter-buttons button:hover {
+            background-color: #015e5e;
+        }
+
+        .filter-buttons .active {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <marquee>📑 Resignation Status</marquee>
+
+    <div class="form-container">
+        <h2>Employee Resignation Status</h2>
+
+        <table id="appliedResignationTable">
+            <thead>
+                <tr>
+                    <th>Employee Code</th>
+                    <th>Employee Number</th>
+                    <th>Employee Name</th>
+                    <th>Resignation Date</th>
+                    <th>Comments</th>
+                    <th>Submitted On</th>
+                    <th>Approver Name</th>
+                    <th>Last Working Day</th>
+                    <th>Approval Comments</th>
+                    <th>Approved On</th>
+                    <th>Request Status</th>
+                    <th>Revoke</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <a class="back-button" href="applyResignation.html">⬅️ Back to Apply Resignation</a>
+
+    <script>
+        let allRes = [];
+
+        function renderTable(data, empNumber) {
+            const tableBody = document.querySelector("#appliedResignationTable tbody");
+            tableBody.innerHTML = "";
+
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="12">No resignation data available.</td>`;
+                tableBody.appendChild(row);
+                return;
+            }
+
+            function safeValue(val) {
+                return (val === null || val === undefined || val === "") ? "--" : val;
+            }
+
+            data.forEach(det => {
+                let statusClass = "";
+
+                if (det.requestStatus === "PENDING") statusClass = "status-pending";
+                else if (det.requestStatus === "APPROVED") statusClass = "status-approved";
+                else if (det.requestStatus === "REJECTED") statusClass = "status-rejected";
+
+                const row = document.createElement("tr");
+                row.innerHTML = `
+            <td>${safeValue(det.empCode)}</td>
+            <td>${safeValue(empNumber)}</td>
+            <td>${safeValue(det.displayName)}</td>
+            <td>${safeValue(det.resignationDate)}</td>
+            <td>${safeValue(det.comments)}</td>
+            <td>${safeValue(det.submittedOn)}</td>
+            <td>${safeValue(det.approverName)}</td>
+            <td>${safeValue(det.lastWorkingDay)}</td>
+            <td>${safeValue(det.approvalComments)}</td>
+            <td>${safeValue(det.approvedOn)}</td>
+            <td><span class="status-badge ${statusClass}">${det.requestStatus}</span></td>
+            <td>
+                    <img src="trash.png" alt="delete"
+                        style="width: 18px; height: 18px; cursor: pointer;"
+                        onclick="deleteResignationRequest(${det.empNumber})">
+            </td>`;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function loadResignationApplied() {
+            const empNumber = localStorage.getItem("empNumber");
+            const token = localStorage.getItem("authToken");
+            if (!empNumber) {
+                alert("empNumber not found in localStorage.");
+                return;
+            }
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            fetch(`http://localhost:8082/app/org/getResignationStatus/${empNumber}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    },
+                })
+                .then(res => res.json())
+                .then(response => {
+                    console.log("API Response:", response);
+
+                    if (response.status === "success" && Array.isArray(response.data)) {
+                        allRes = response.data;
+                        renderTable(allRes, empNumber);
+                    } else if (Array.isArray(response)) {
+                        allRes = response;
+                        renderTable(allRes, empNumber);
+                    } else {
+                        alert("No Applied Resignation data is available.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error loading Applied Resignation Details:", error);
+                    renderTable([], empNumber); // show message on fetch error too
+                });
+        }
+
+        function deleteResignationRequest(empNumber) {
+            const token = localStorage.getItem("authToken");
+
+            if (!token) {
+                alert("Authorization token not found. Please log in again.");
+                return;
+            }
+
+            fetch(`http://localhost:8082/app/org/revokeResignation/${empNumber}`, {
+                method: "POST", 
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Failed to revoke resignation request.");
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    const status = result?.status;
+                    const message = result?.data;
+
+                    if (status === "success") {
+                        alert(message); 
+                    } else {
+                        alert("Error: " + message);
+                    }
+                })
+                .catch(error => {
+                    console.error("Revoke error:", error);
+                    alert("Error: " + error.message);
+                });
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+            loadResignationApplied();
+        });
+    </script>
+
+</body>
+
+</html>

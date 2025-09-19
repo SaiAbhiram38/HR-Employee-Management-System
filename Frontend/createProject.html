@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Project</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            padding: 40px 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 600px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+        }
+
+        td {
+            padding: 0;
+            vertical-align: top;
+        }
+
+        label {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            font-size: 1rem;
+            padding: 10px 12px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .submit {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 40%;
+        }
+
+        .submit:hover {
+            background-color: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .table-wrapper {
+            max-height: 290px;
+            /* Match form-container height */
+            overflow-y: auto;
+            margin-top: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>📝 Create Project</marquee>
+
+    <div class="main-container">
+        <!-- Form Section -->
+        <div class="form-container">
+            <form id="createProjectForm">
+                <h1>Create Project</h1>
+                <table>
+                    <tr>
+                        <td>
+                            <label for="projectName">Project Name:</label>
+                            <select name="projectName" id="projectName" required>
+                                <option value="">Select</option>
+                                <option>E-Commerce Platform</option>
+                                <option>Ed-Tech App</option>
+                                <option>Social Media App</option>
+                                <option>Food Delivery App</option>
+                                <option>Data Analytics Dashboard</option>
+                                <option>Job Portal</option>
+                                <option>Real-Time Chat App</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <label for="description">Description:</label>
+                            <input type="text" name="description" id="description" required />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <label for="pmId">Assign Project Manager:</label>
+                            <select name="pmId" id="pmId" required>
+                                <option value="">Select</option>
+                                <option>13584</option>
+                                <option>13587</option>
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <label for="smId">Assign Scrum Master:</label>
+                            <select name="smId" id="smId" required>
+                                <option value="">Select</option>
+                                <option>13590</option>
+                                <option>13595</option>
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <label for="startDate">Start Date:</label>
+                            <input type="date" name="startDate" id="startDate" required />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <label for="expectedEndDate">Expected End Date:</label>
+                            <input type="date" name="expectedEndDate" id="expectedEndDate" required />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input class="submit" type="submit" value="Create" />
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+        <div class="top-right">
+            <a href="projectDetails.html" style="font-size: 2rem;">⬅️</a>
+        </div>
+
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const form = document.getElementById("createProjectForm");
+
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    const data = {
+                        projectName: document.getElementById("projectName").value,
+                        description: document.getElementById("description").value,
+                        pmId: document.getElementById("pmId").value,
+                        smId: document.getElementById("smId").value,
+                        startDate: document.getElementById("startDate").value,
+                        expectedEndDate: document.getElementById("expectedEndDate").value
+                    };
+                    const token = localStorage.getItem("authToken");
+
+                    if (!token) {
+                        alert("No token found. Please login again.");
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    fetch("http://localhost:8083/app/projects/createProject", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify(data)
+                    })
+                        .then(response => {
+                            if (!response.ok) {
+                                
+                                return response.json().then(err => Promise.reject(err));
+                            }
+                            return response.json();
+                        })
+                        .then(result => {
+                            alert(result.data);         
+                            form.reset();
+                        })
+                        .catch(error => {
+                            let msg = error.description || error.message || "Failed to create project.";
+                            alert(msg);
+                            console.error("Submission error:", error);
+                        });
+
+                });
+            });
+        </script>
+
+</body>
+
+</html>

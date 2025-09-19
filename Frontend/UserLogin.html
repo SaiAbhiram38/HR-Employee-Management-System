@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+        .form-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        h2 {
+            font-size: 1.2rem;
+            /* Slightly smaller label */
+            color: #333;
+            margin-bottom: 35px;
+            
+        }
+        form {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 500px;
+        }
+        table {
+            width: 100%;
+        }
+        .submit {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .submit:hover {
+            background-color: #015e5e;
+        }
+        input {
+            font-size: 1rem;
+            /* Larger input text */
+            padding: 12px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        a{
+            color: #008080;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        a:hover{
+            color: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+<body>
+    <marquee>🔑 User Login</marquee>
+
+    <div class="form-container">
+        <form id="loginForm">
+            <table>
+                <tr>
+                    <td>
+                        <h2>Employee Number:</h2>
+                    </td>
+                    <td><input type="number" name="empNumber" required/></td>
+                </tr>
+                <tr>
+                    <td>
+                        <h2>Password:</h2>
+                    </td>
+                    <td><input type="password" name="password" required /></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td><input class="submit" type="submit" value="Login" /></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>
+                        <div style="float: right;">
+                            <a href="UserReg.html">sign-up</a>
+                        </div>
+                    </td>
+                </tr>
+                
+            </table>
+        </form>
+    </div>
+    <div class="top-right">
+    <a href="index.html" style="font-size: 2rem;">⬅️</a>
+  </div>
+    <script src="login.js"></script>
+</body>
+</html>

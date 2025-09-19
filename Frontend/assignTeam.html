@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Assign Team</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f0f0;
+            margin: 0;
+            padding: 0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 550px;
+            background: white;
+            margin: 40px auto;
+            padding: 25px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .selected-box {
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            background: #f1f1f1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            min-height: 34px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .dropdown {
+            position: relative;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .dropdown-button {
+            width: 45%;
+            padding: 13px 12px;
+            /* Increased height */
+            font-size: 0.9rem;
+            background-color: #008080;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .dropdown-content {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border: 1px solid #ccc;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+            width: 85%;
+            margin-top: 4px;
+        }
+
+        #dropdownMenu label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 8px;
+            border-bottom: 1px solid #ddd;
+            font-family: Arial, sans-serif;
+            font-size: 1.3rem;
+            border: none;
+            margin-bottom: 10px;
+        }
+
+        .dropdown-content label {
+            display: block;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-content input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .add-button {
+            width: 45%;
+            padding: 13px;
+            /* Increased height */
+            font-size: 0.9rem;
+            background-color: #008080;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: block;
+            margin: 12px auto 0;
+        }
+
+        .add-button:hover {
+            background: #015e5e;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+    <marquee>📝 Add Team Members Screen</marquee>
+
+    <div class="container">
+        <h2 id="projectHeader">Assign Employees to Project</h2>
+
+        <div class="selected-box" id="selectedDisplay">
+            <i>No employees selected</i>
+        </div>
+
+        <div class="dropdown">
+            <button class="dropdown-button" onclick="toggleDropdown()">Select Employee Numbers ⬇️</button>
+            <div class="dropdown-content" id="dropdownMenu">
+                <!-- Employee checkboxes will be populated here -->
+            </div>
+        </div>
+
+        <button class="add-button" onclick="addSelectedEmployees()">Add Employees</button>
+    </div>
+
+    <div class="top-right">
+        <a href="assignProject.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        let selectedEmpNumbers = new Set();
+        let empList = [];
+        const dropdownMenu = document.getElementById("dropdownMenu");
+        const selectedDisplay = document.getElementById("selectedDisplay");
+
+        function toggleDropdown() {
+            dropdownMenu.style.display = dropdownMenu.style.display === "block" ? "none" : "block";
+        }
+
+        function updateSelectedDisplay() {
+            const selectedArray = [...selectedEmpNumbers];
+            selectedDisplay.innerHTML = selectedArray.length > 0
+                ? selectedArray.join(", ")
+                : "<i>No employees selected</i>";
+        }
+
+        function handleCheckboxChange(empNumber, checked) {
+            if (checked) {
+                selectedEmpNumbers.add(empNumber);
+            } else {
+                selectedEmpNumbers.delete(empNumber);
+            }
+            updateSelectedDisplay();
+        }
+
+        function addSelectedEmployees() {
+            if (selectedEmpNumbers.size === 0) {
+                alert("Please select at least one employee.");
+                return;
+            }
+
+            const selectedList = [...selectedEmpNumbers].map(empNumber => ({
+                empNumber: empNumber
+            }));
+
+            const projectId = localStorage.getItem("selectedProjectId");
+            const token = localStorage.getItem("authToken");
+
+            console.log("Sending data:", {
+                projectId: parseInt(projectId),
+                team: selectedList
+            });
+
+            fetch("http://localhost:8083/app/projects/assignTeam", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    projectId: parseInt(projectId),
+                    team: selectedList
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.data || "Team assigned successfully!");
+                    selectedEmpNumbers.clear();
+                    updateSelectedDisplay();
+                    document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+                })
+                .catch(err => {
+                    console.error("Error assigning team:", err);
+                    alert("Error assigning team");
+                });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const token = localStorage.getItem("authToken");
+            const projectId = localStorage.getItem("selectedProjectId");
+
+            // ✅ Update header text
+            const header = document.getElementById("projectHeader");
+            if (projectId && header) {
+                header.textContent = `Assign Employees to Project (${projectId})`;
+            }
+
+            fetch("http://localhost:8083/app/projects/getAllUserEmpNumbers", {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    empList = data.data;
+                    empList.forEach(emp => {
+                        const label = document.createElement("label");
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.value = emp.empNumber;
+                        checkbox.addEventListener("change", e => {
+                            handleCheckboxChange(emp.empNumber, e.target.checked);
+                        });
+                        label.appendChild(checkbox);
+                        label.appendChild(document.createTextNode(`${emp.empName} (${emp.empNumber})`));
+                        dropdownMenu.appendChild(label);
+                    });
+                });
+        });
+
+    </script>
+
+</body>
+
+</html>

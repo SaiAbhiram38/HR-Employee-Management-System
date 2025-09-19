@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>index</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 35px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #2b2828f5;
+            margin-bottom: 30px;
+            font-family: 'Lora', serif;
+        }
+
+        .highlight {
+            color: #e24a4a; 
+            font-weight: bold;
+            font-size: 3.0rem;
+        }
+        
+        .button {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .button a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .button button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .button button:hover {
+            background-color: #015e5e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 50px;
+        }
+
+        img {
+            width: 500px;
+            height: 500px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <marquee>📲 Employee Enter</marquee>
+    </div>
+    <div class="form-container">
+        <h1>Welcome to <span class="highlight">ERROR TECHNOLOGIES</span> please click the button below</h1>
+    </div>
+    <div class="button">
+        <button><a href="UserLogin.html">Enter</a></button>
+    </div>
+
+    <div class="image-container">
+        <img src="Login.jpeg" alt="login image">
+    </div>
+</body>
+</html>

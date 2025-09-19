@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Details Page</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            width: 100%;
+            font-family: 'Lora', serif;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-family: 'Lora', serif;
+            font-size: 2rem;
+        }
+
+        .button-container {
+            margin-top: 50px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            max-width: 90%;
+            justify-content: center;
+        }
+
+        .button-card {
+            background-color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 250px;
+            height: 200px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .button-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .button-card img {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            object-fit: contain;
+        }
+
+        .button-card h3 {
+            font-size: 1.5rem;
+            margin: 5px 0;
+            color: #1796d1;
+        }
+
+        .button-card p {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.3;
+        }
+
+        .button-card a {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .button-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .image-container {
+            position: relative;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <marquee>🌟 Welcome User</marquee>
+
+    <h1 id="welcomeMessage">Hello, welcome to Projects & Assets Tab!!</h1>
+
+
+    <div class="button-container">
+
+        <div class="button-card hidden" id="createProjectBtn">
+            <a href="createProject.html">
+                <img src="project-management.png" alt="createProject">
+                <h3>Create Project</h3>
+                <p>Start a new project and define its scope.</p>
+            </a>
+        </div>
+
+        <div class="button-card hidden" id="assignProjectBtn">
+            <a href="assignProject.html">
+                <img src="task-delegation.png" alt="assignProject">
+                <h3>Assign Project</h3>
+                <p>Allocate projects to teams or Individuals.</p>
+            </a>
+        </div>
+
+        <div class="button-card " id="viewTeamsBtn">
+            <a href="viewTeams.html">
+                <img src="team.png" alt="viewTeams">
+                <h3>View Teams</h3>
+                <p>See team structures and member details.</p>
+            </a>
+        </div>
+
+        <div class="button-card hidden" id="myProjectBtn">
+            <a href="myProject.html">
+                <img src="project-manager.png" alt="myProject">
+                <h3>My Project Details</h3>
+                <p>Track your assigned projects and progress.</p>
+            </a>
+        </div>
+
+        <div class="button-card " id="requestAssetBtn">
+            <a href="requestAsset.html">
+                <img src="interview.png" alt="requestAsset">
+                <h3>Request Asset</h3>
+                <p>Submit a request for hardware or software assets.</p>
+            </a>
+        </div>
+
+        <div class="button-card hidden" id="approveAssetBtn">
+            <a href="approveAssetRequest.html">
+                <img src="badge.png" alt="approveAsset">
+                <h3>Approve Asset</h3>
+                <p>Review and approve pending asset requests.</p>
+            </a>
+        </div>
+
+    </div>
+
+    <div class="top-right">
+        <a href="welcome.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", function () {
+            const empCode = localStorage.getItem("empCode");
+            const userName = localStorage.getItem("userName");
+            const welcomeMessage = document.getElementById("welcomeMessage");
+
+            if (userName) {
+                welcomeMessage.textContent = `Hello ${userName}, welcome to Projects & Assets Tab!!`;
+            }
+
+            const userRole = (localStorage.getItem("userRole") || "").toUpperCase();
+
+            if (userRole === "ADMIN") {
+                // Show the Assign Role button for ADMIN only
+                document.getElementById("approveAssetBtn").classList.remove("hidden");
+
+            }
+            if (userRole === "ADMIN" || userRole === "MANAGER") {
+                // Show the Assign Role button for ADMIN and MANAGER only
+                document.getElementById("createProjectBtn").classList.remove("hidden");
+                document.getElementById("assignProjectBtn").classList.remove("hidden");
+
+            }
+
+            if (userRole === "USER") {
+                // Show the Assign Role button for ADMIN only
+                document.getElementById("myProjectBtn").classList.remove("hidden");
+
+            }
+        });
+    </script>
+
+</body>
+
+</html>

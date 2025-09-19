@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Separated Data</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            margin: 40px auto;
+            max-width: 1600px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: #008080;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f7faff;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <marquee>📑 Separated Employees Data</marquee>
+
+    <div class="form-container">
+        <h2>Separated Employees</h2>
+
+        <table id="separatedEmployeesTable">
+            <thead>
+                <tr>
+                    <th>Sr. no</th>
+                    <th>Employee Number</th>
+                    <th>Employee Name</th>
+                    <th>Resignation Date</th>
+                    <th>Last Working Day</th>
+                    <th>Comments</th>
+                    <th>Submitted On</th>
+                    <th>Approved By</th>
+                    <th>Approval Comments</th>
+                    <th>Approved On</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="top-right">
+        <a href="organizationDetails.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        let allLeaves = [];
+
+        function renderTable(filteredData, empNumber) {
+            const tableBody = document.querySelector("#separatedEmployeesTable tbody");
+            tableBody.innerHTML = "";
+
+            if (filteredData.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="10">No data found for selected status.</td>`;
+                tableBody.appendChild(row);
+                return;
+            }
+
+            filteredData.forEach((det, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${det.empNumber}</td>
+        <td>${det.displayName}</td>
+        <td>${det.resignationDate}</td>
+        <td>${det.lastWorkingDay}</td>
+        <td>${det.comments}</td>
+        <td>${det.submittedOn}</td>
+        <td>${det.approvedBy}</td>
+        <td>${det.approvalComments}</td>
+        <td>${det.approvedOn}</td>
+      `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function loadSeparated() {
+            const approvedBy = localStorage.getItem("empNumber");
+            const token = localStorage.getItem("authToken")
+            if (!approvedBy) {
+                alert("approvedBy not found in localStorage.");
+                return;
+            }
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            fetch(`http://localhost:8082/app/org/getSeparatedData`,
+                 {
+                    method: "GEt",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    },
+                })
+                .then(response => response.json())
+                .then(response => {
+                    if (response.status === "success" && Array.isArray(response.data)) {
+                        allLeaves = response.data;
+                        renderTable(allLeaves, approvedBy);
+                    } else {
+                        alert("No Applied leaves are available.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error loading Approved list:", error);
+                });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadSeparated();
+
+        });
+    </script>
+
+
+</body>
+
+</html>

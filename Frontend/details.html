@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>details Page</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            width: 100%;
+            font-family: 'Lora', serif;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-family: 'Lora', serif;
+            font-size: 2rem;
+        }
+
+        .button-container {
+            margin-top: 50px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            max-width: 90%;
+            justify-content: center;
+        }
+
+        .button-card {
+            background-color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 250px;
+            height: 200px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .button-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .button-card img {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            object-fit: contain;
+        }
+
+        .button-card h3 {
+            font-size: 1.5rem;
+            margin: 5px 0;
+            color: #1796d1;
+        }
+
+        .button-card p {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.3;
+        }
+
+        .button-card a {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .button-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .top-right button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .top-right button:hover {
+            background-color: #015e5e;
+        }
+
+        .image-container {
+            position: relative;
+            display: inline-block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <marquee>🌟 Welcome User</marquee>
+
+    <h1 id="welcomeMessage">Hello, this is your go to platform for user needs!!</h1>
+
+    <div class="button-container">
+
+        <div class="button-card" id="personalDetailsBtn">
+            <a href="PersonalDetails.html">
+                <img src="profile.png" alt="personalDetails">
+                <h3>Personal Details</h3>
+                <p>View and edit your personal information.</p>
+            </a>
+        </div>
+
+        <div class="button-card" id="updatePasswordBtn">
+            <a href="updatePassword.html">
+                <img src="refresh.png" alt="updatePassword">
+                <h3>Update Password</h3>
+                <p>Change your account password securely.</p>
+            </a>
+        </div>
+
+        <div class="button-card" id="userPolicyBtn">
+            <a href="userPolicy.html">
+                <img src="userPolicy.png" alt="userPloicyDetails">
+                <h3>User Policy</h3>
+                <p>View company rules and usage guidelines.</p>
+            </a>
+        </div>
+
+        <div class="button-card" id="DocumentsBtn">
+            <a href="documents.html">
+                <img src="document.png" alt="documents">
+                <h3>Documents</h3>
+                <p>Upload, Update, Preview, Delete the specific documents.</p>
+            </a>
+        </div>
+
+        <div class="button-card hidden" id="assignEmpNumberBtn">
+            <a href="assignEmpNumber.html">
+                <img src="number-blocks.png" alt="assignEmpNumber">
+                <h3>Assign EmpNumber</h3>
+                <p>Admin can Assign EmpNumber to New Employees.</p>
+            </a>
+        </div>
+
+        <div class="button-card hidden" id="assignSalaryBtn">
+            <a href="assignSalary.html">
+                <img src="money.png" alt="assignSalary">
+                <h3>Assign Salary</h3>
+                <p>Admin can Assign Salary to New Employees.</p>
+            </a>
+        </div>
+
+        <div class="button-card hidden" id="assignRoleBtn">
+            <a href="assignRole.html">
+                <img src="stakeholder-management.png" alt="assignRole">
+                <h3>Assign Role</h3>
+                <p>Admin can Assign Role to New Employees.</p>
+            </a>
+        </div>
+
+        <div class="button-card" id="myRoleBtn">
+            <a href="myRole.html">
+                <img src="change.png" alt="myRole">
+                <h3>My Role</h3>
+                <p>View your Role details.</p>
+            </a>
+        </div>
+
+        <div class="button-card" id="chatsBtn">
+            <a href="chats.html">
+                <img src="chat.png" alt="chats">
+                <h3>Employee Chats</h3>
+                <p>Connect and chat with colleagues.</p>
+            </a>
+        </div>
+
+        <div class="button-card hidden" id="createAnnouncementBtn">
+            <a href="createAnnouncement.html">
+                <img src="announcement.png" alt="createAnnouncement">
+                <h3>Create Announcement</h3>
+                <p>Admins or Managers can create Announcements.</p>
+            </a>
+        </div>
+
+        <div class="button-card " id="announcementsBtn" >
+            <a href="announcements.html">
+                <img src="announcementView.png" alt="announcements">
+                <h3>Announcements</h3>
+                <p>Stay updated with the latest company news.</p>
+            </a>
+        </div>
+
+        <div class="button-card" id="birthdaysBtn">
+            <a href="birthdays.html">
+                <img src="party.png" alt="birthdays">
+                <h3>Birthdays</h3>
+                <p>Send greetings to colleagues on their birthdays.</p>
+            </a>
+        </div>
+       
+    </div>
+
+    <div class="top-right">
+        <a href="welcome.html" style="font-size: 2rem;">⬅️</a>
+    </div>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", function () {
+            const empCode = localStorage.getItem("empCode");
+            const userName = localStorage.getItem("userName");
+            const welcomeMessage = document.getElementById("welcomeMessage");
+
+            if (userName) {
+                welcomeMessage.textContent = `Hello ${userName}, this is your go to platform for user needs!!`;
+            }
+
+            const userRole = (localStorage.getItem("userRole") || "").toUpperCase();
+
+            if (userRole === "ADMIN") {
+                document.getElementById("assignRoleBtn").classList.remove("hidden");
+                document.getElementById("assignSalaryBtn").classList.remove("hidden");
+                document.getElementById("assignEmpNumberBtn").classList.remove("hidden");
+            }
+
+            if (userRole === "ADMIN" || userRole === "MANAGER") {
+                document.getElementById("createAnnouncementBtn").classList.remove("hidden");
+            }
+        });
+
+        const token = localStorage.getItem("authToken"); // adjust key if different
+
+        if (token) {
+            fetch("http://localhost:8081/app/getAnnouncements", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            })
+                .then(response => response.json())
+                .then(result => {
+                    const count = result.count || 0;
+                    const badge = document.getElementById("announcementCount");
+                    if (badge && count > 0) {
+                        badge.textContent = count;
+                        badge.style.display = "inline-block";
+                    }
+                })
+                .catch(error => {
+                    console.error("Error loading announcements:", error);
+                });
+        }
+    </script>
+</body>
+</html>

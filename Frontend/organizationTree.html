@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organization Tree</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f1f0f0;
+    }
+
+    marquee {
+      background-color: #008080;
+      color: white;
+      padding: 15px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      font-family: 'Lora', serif;
+    }
+
+    .form-container {
+      max-width: 400px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    label,
+    input {
+      display: block;
+      width: 95%;
+      margin-bottom: 15px;
+      font-size: 1rem;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #008080;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    button:hover {
+      background-color: #015e5e;
+    }
+
+    #hierarchy {
+      margin-top: 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .tree {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .tree ul {
+      padding-top: 20px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tree li {
+      position: relative;
+      margin: 20px 10px;
+      padding: 15px 20px;
+      background: #ffffff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      min-width: 160px;
+      text-align: center;
+      font-weight: 500;
+      transition: transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .tree li:hover {
+      transform: scale(1.03);
+      background-color: #eef6ff;
+    }
+
+    .tree li::before,
+    .tree li::after {
+      content: '';
+      position: absolute;
+      top: -20px;
+      width: 50%;
+      height: 20px;
+      border-top: 2px solid #ccc;
+    }
+
+    .tree li::before {
+      left: -50%;
+      border-right: 2px solid #ccc;
+    }
+
+    .tree li::after {
+      right: -50%;
+      border-left: 2px solid #ccc;
+    }
+
+    .tree ul>li:first-child::before,
+    .tree ul>li:last-child::after {
+      content: none;
+    }
+
+    .tree li strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-top: 8px;
+    }
+
+    .highlight-box {
+      background-color: #ffe082 !important;
+      border: 2px solid #ffb300;
+      box-shadow: 0 0 10px rgba(255, 179, 0, 0.5);
+    }
+
+    .top-right {
+      position: absolute;
+      top: 100px;
+      right: 20px;
+    }
+
+    .top-right a {
+      text-decoration: none;
+      color: white;
+    }
+
+    .top-right button {
+      background-color: #008080;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .top-right button:hover {
+      background-color: #015e5e;
+    }
+
+    .profile-img {
+      width: 45px;
+      height: 45px;
+      border-radius: 20%;
+      object-fit: cover;
+      border: 1px solid #ccc;
+    }
+
+    .error {
+      color: red;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <marquee>♻️ Organization Tree</marquee>
+
+  <div class="form-container">
+    <label for="empNumber">Enter Manager Employee Code:</label>
+    <input type="number" id="empNumber" name="empNumber" required />
+    <button onclick="loadHierarchy()">Get Hierarchy</button>
+    <div id="error" class="error"></div>
+  </div>
+
+  <div id="hierarchy"></div>
+
+  <div class="top-right">
+    <a href="organizationDetails.html" style="font-size: 2rem;">⬅️</a>
+  </div>
+
+  <script>
+    function loadHierarchy() {
+      const empNumber = document.getElementById("empNumber").value.trim();
+      const token = localStorage.getItem("authToken");
+      const hierarchyContainer = document.getElementById("hierarchy");
+      const errorDiv = document.getElementById("error");
+
+      hierarchyContainer.innerHTML = "";
+      errorDiv.textContent = "";
+
+      if (!empNumber) {
+        errorDiv.textContent = "Please enter an Employee Code.";
+        return;
+      }
+
+      if (!token) {
+        alert("No token found. Please login again.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      fetch(`http://localhost:8082/app/org/managerTree/${empNumber}`, {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token
+        },
+      })
+        .then(response => {
+          if (!response.ok) throw new Error("Failed to fetch hierarchy.");
+          return response.json();
+        })
+        .then(data => {
+          if (!data || !data.data || data.data.length === 0) {
+            hierarchyContainer.innerHTML = "<p>No subordinates found.</p>";
+            return;
+          }
+
+          const tree = buildTree(data.data, parseInt(empNumber));
+          const treeHtml = renderTree(tree);
+          hierarchyContainer.innerHTML = `<div class="tree">${treeHtml}</div>`;
+
+          // After rendering, load images securely
+          data.data.forEach(emp => fetchProfileImage(emp.empNumber));
+        })
+        .catch(error => {
+          errorDiv.textContent = error.message;
+        });
+    }
+
+    function buildTree(employees, rootManagerCode) {
+      const map = {};
+      employees.forEach(emp => {
+        map[emp.empNumber] = { ...emp, children: [] };
+      });
+
+      const tree = [];
+      employees.forEach(emp => {
+        if (emp.managerECode === rootManagerCode) {
+          tree.push(map[emp.empNumber]);
+        } else if (map[emp.managerECode]) {
+          map[emp.managerECode].children.push(map[emp.empNumber]);
+        }
+      });
+
+      return tree;
+    }
+
+    function renderTree(nodes) {
+      const loggedInEmpNumber = localStorage.getItem("empNumber");
+      let html = "<ul>";
+
+      nodes.forEach(node => {
+        const isLoggedInUser = loggedInEmpNumber && node.empNumber.toString() === loggedInEmpNumber;
+        const highlightClass = isLoggedInUser ? "highlight-box" : "";
+
+        html += `<li class="${highlightClass}">
+                <img id="img-${node.empNumber}" class="profile-img" src="defaultUser.jpg" alt="Profile">
+                <strong>${node.empNumber}</strong> ${node.empName}`;
+
+        if (node.children && node.children.length > 0) {
+          html += renderTree(node.children);
+        }
+
+        html += "</li>";
+      });
+
+      html += "</ul>";
+      return html;
+    }
+
+    function fetchProfileImage(empNumber) {
+      const token = localStorage.getItem("authToken");
+      fetch(`http://localhost:8081/app/getProfileImage/${empNumber}`, {
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      })
+        .then(res => {
+          if (!res.ok) throw new Error("Image fetch failed");
+          return res.blob();
+        })
+        .then(blob => {
+          const url = URL.createObjectURL(blob);
+          const img = document.getElementById(`img-${empNumber}`);
+          if (img) img.src = url;
+        })
+        .catch(err => {
+          console.error("Image load failed for:", empNumber, err);
+          // Fallback already set to defaultUser.jpg
+        });
+    }
+  </script>
+
+
+</body>
+
+</html>

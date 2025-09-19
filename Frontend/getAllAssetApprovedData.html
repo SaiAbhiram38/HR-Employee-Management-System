@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Approved Asset Requests</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f0f0;
+        }
+
+        marquee {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Lora', serif;
+        }
+
+        .form-container {
+            margin: 40px auto;
+            max-width: 1600px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-family: 'Lora', serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: #008080;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f7faff;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-approved {
+            background-color: #e6f9ed;
+            color: #2e8b57;
+            border: 1px solid #2e8b57;
+        }
+
+        .status-rejected {
+            background-color: #ffe6e6;
+            color: #d9534f;
+            border: 1px solid #d9534f;
+        }
+
+        .back-button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 24px;
+            font-size: 1rem;
+            color: white;
+            background-color: #008080;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            width: 10%;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background-color: #015e5e;
+        }
+
+        .filter-buttons button {
+            padding: 10px 16px;
+            margin: 0 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            background-color: #008080;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .filter-buttons button:hover {
+            background-color: #015e5e;
+        }
+
+        .filter-buttons .active {
+            background-color: #015e5e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <marquee>📑 Approved Asset Requests</marquee>
+
+    <div class="form-container">
+        <h2>Approved AssetRequests</h2>
+
+        <!-- Filter Buttons -->
+        <div class="filter-buttons" style="text-align: center; margin-bottom: 20px;">
+            <button class="filter-btn active" data-status="ALL">All</button>
+            <button class="filter-btn" data-status="APPROVED">Approved</button>
+            <button class="filter-btn" data-status="REJECTED">Rejected</button>
+        </div>
+
+        <table id="appliedLeavesTable">
+            <thead>
+                <tr>
+                    <th>Sr. no</th>
+                    <th>Employee Number</th>
+                    <th>Employee Name</th>
+                    <th>Request Type</th>
+                    <th>Item Name</th>
+                    <th>Description</th>
+                    <th>Priority</th>
+                    <th>Requested Date</th>
+                    <th>Admin Remark</th>
+                    <th>Resolved Date</th>
+                    <th>Created By</th>
+                    <th>RequestStatus</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+
+    <a class="back-button" href="approveAssetRequest.html">⬅️ Back to My Approvals</a>
+
+    <script>
+        let allReq = [];
+
+        function renderTable(filteredData, empNumber) {
+            const tableBody = document.querySelector("#appliedLeavesTable tbody");
+            tableBody.innerHTML = "";
+
+            if (filteredData.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="12">No data found for selected status.</td>`;
+                tableBody.appendChild(row);
+                return;
+            }
+
+            filteredData.forEach((det, index) => {
+                let statusClass = "";
+                if (det.requestStatus === "APPROVED") statusClass = "status-approved";
+                else if (det.requestStatus === "REJECTED") statusClass = "status-rejected";
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${det.empNumber}</td>
+                <td>${det.empName}</td>
+                <td>${det.requestType}</td>
+                <td>${det.itemName}</td>
+                <td>${det.description}</td>
+                <td>${det.priority}</td>
+                <td>${det.requestedDate}</td>
+                <td>${det.adminRemark}</td>
+                <td>${det.resolvedDate}</td>
+                <td>${det.createdBy}</td>
+                <td><span class="status-badge ${statusClass}">${det.requestStatus}</span></td>
+      `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function loadLeavesApplied() {
+            const empNumber = localStorage.getItem("empNumber");
+            const token = localStorage.getItem("authToken")
+            if (!empNumber) {
+                alert("empNumber not found in localStorage.");
+                return;
+            }
+
+            if (!token) {
+                alert("No token found. Please login again.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            fetch(`http://localhost:8083/app/asset/getAllAssetRequests`, {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+            })
+                .then(response => response.json())
+                .then(response => {
+                    if (response.status === "success" && Array.isArray(response.data)) {
+                        allReq = response.data;
+                        renderTable(allReq, empNumber);
+                    } else {
+                        alert("No Applied asset requests are available.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error loading requests:", error);
+                });
+        }
+
+        function filterLeaves(status) {
+            const approvedBy = localStorage.getItem("empNumber");
+            let filtered = allReq;
+
+            if (status !== "ALL") {
+                filtered = allReq.filter(leave => leave.requestStatus === status);
+            }
+
+            renderTable(filtered, approvedBy);
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadLeavesApplied();
+
+            // Add filter button listeners
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+                    this.classList.add("active");
+
+                    const status = this.getAttribute("data-status");
+                    filterLeaves(status);
+                });
+            });
+        });
+    </script>
+
+
+</body>
+
+</html>
